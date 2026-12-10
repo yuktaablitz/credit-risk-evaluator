@@ -4,6 +4,15 @@ Predicts whether a credit-card customer will default on next month's payment, an
 
 It trains three classifiers (Logistic Regression, Random Forest, XGBoost) on the UCI "Default of Credit Card Clients" dataset (30,000 customers, 23 features), saves the XGBoost model, and serves it in a Streamlit app where you enter a customer's details and get a default probability plus a SHAP force plot showing which features pushed the score up or down.
 
+## Try it online
+
+The app runs on Streamlit Community Cloud (free). On its first start it downloads the UCI dataset and trains the
+XGBoost model itself (`model_store.py`, about 30 seconds), then caches it. Pick one of the three sample customers to
+see a prediction and its SHAP explanation straight away, or edit any detail.
+
+Deploy your own copy: sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub, click **Create app**,
+choose this repo, branch `main`, main file `app.py`, and deploy. No secrets are needed.
+
 ## Project layout
 
 ```
@@ -11,7 +20,8 @@ explore_data.py     # quick look at the dataset: shape, missing values, class ba
 prepare_data.py     # cleans categories, 80/20 split, StandardScaler -> data/processed_data.pkl, model/scaler.pkl
 train_model.py      # trains LR, RF and XGBoost, prints reports + ROC-AUC, saves model/credit_risk_model.pkl
 shap_explainer.py   # global SHAP summary plot for the saved model
-app.py              # Streamlit app: enter one customer, get prediction + SHAP explanation
+model_store.py      # loads saved artifacts, or downloads the data and trains on first start
+app.py              # Streamlit app: sample customers, prediction + SHAP waterfall explanation
 ```
 
 ## Setup
@@ -43,7 +53,7 @@ python shap_explainer.py    # optional: writes shap_summary_plot.png
 streamlit run app.py        # opens http://localhost:8501
 ```
 
-`app.py` needs `model/credit_risk_model.pkl` and `model/scaler.pkl`, so run `prepare_data.py` and `train_model.py` first.
+`app.py` uses `model/credit_risk_model.pkl` and `model/scaler.pkl` if they exist; otherwise it trains the model itself on first start.
 
 ## Input fields in the app
 
